@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabiiy Intellekt — Платформа для научных публикаций</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2c5282;
+            --accent: #d4af37;
+            --accent-light: #f4d03f;
+            --bg-cream: #faf8f5;
+            --bg-white: #ffffff;
+            --text-dark: #1a202c;
+            --text-gray: #4a5568;
+            --success: #48bb78;
+            --warning: #ed8936;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(30, 58, 95, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 95, 0.4);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 80px;
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, #f0ebe3 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            line-height: 1.1;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+            position: relative;
+        }
+
+        .hero h1 span::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: rgba(212, 175, 55, 0.3);
+            z-index: -1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-gray);
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(30, 58, 95, 0.1);
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+
+        .hero-visual {
+            position: relative;
+        }
+
+        .dashboard-preview {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(30, 58, 95, 0.15);
+            overflow: hidden;
+            transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+            transition: transform 0.5s;
+        }
+
+        .dashboard-preview:hover {
+            transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+        }
+
+        .dashboard-header {
+            background: var(--primary);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .dashboard-dot.active {
+            background: var(--accent);
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+            background: linear-gradient(180deg, #f8fafc 0%, white 100%);
+        }
+
+        .progress-cards {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .progress-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            border: 1px solid rgba(30, 58, 95, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .progress-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(30, 58, 95, 0.05);
+            color: var(--primary);
+        }
+
+        .progress-info h4 {
+            font-size: 0.875rem;
+            color: var(--text-gray);
+            margin-bottom: 0.25rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .progress-info p {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(30, 58, 95, 0.1);
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 2rem;
+            background: white;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .section-title {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-cream);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(30, 58, 95, 0.08);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(30, 58, 95, 0.1);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.08);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.7;
+        }
+
+        /* Learning Path Section */
+        .learning-path {
+            padding: 6rem 2rem;
+            background: linear-gradient(180deg, var(--bg-cream) 0%, white 100%);
+        }
+
+        .path-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .path-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--primary) 100%);
+            transform: translateX(-50%);
+        }
+
+        .path-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 4rem;
+            position: relative;
+        }
+
+        .path-step {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .path-step:nth-child(even) {
+            direction: rtl;
+        }
+
+        .path-step:nth-child(even) > * {
+            direction: ltr;
+        }
+
+        .step-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(30, 58, 95, 0.08);
+            border: 1px solid rgba(30, 58, 95, 0.06);
+            position: relative;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -20px;
+            left: 2.5rem;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .step-content h3 {
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .step-content p {
+            color: var(--text-gray);
+            margin-bottom: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .step-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .step-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .step-features li i {
+            color: var(--success);
+            width: 20px;
+            height: 20px;
+        }
+
+        .step-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .step-image {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(212, 175, 55, 0.1) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed rgba(30, 58, 95, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-image::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Platform Demo Section */
+        .platform-demo {
+            padding: 6rem 2rem;
+            background: var(--primary);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .platform-demo::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .demo-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .demo-header .section-tag {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .demo-header h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .demo-header p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.125rem;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .demo-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .demo-nav-item {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .demo-nav-item:hover, .demo-nav-item.active {
+            background: rgba(212, 175, 55, 0.2);
+            color: white;
+        }
+
+        .demo-nav-item.active {
+            background: rgba(212, 175, 55, 0.3);
+            color: var(--accent);
+        }
+
+        .demo-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .demo-module {
+            display: none;
+        }
+
+        .demo-module.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .module-title {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .module-progress {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .progress-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: conic-gradient(var(--accent) 75%, rgba(255,255,255,0.1) 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .progress-circle::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .progress-circle span {
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .lesson-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .lesson-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .lesson-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateX(5px);
+        }
+
+        .lesson-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .lesson-info {
+            flex: 1;
+        }
+
+        .lesson-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .lesson-info p {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .lesson-status {
+            padding: 0.5rem 1rem;
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--success);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .lesson-status.locked {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Tools Section */
+        .tools {
+            padding: 6rem 2rem;
+            background: var(--bg-cream);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .tool-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(30, 58, 95, 0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(30, 58, 95, 0.1);
+            border-color: var(--accent);
+        }
+
+        .tool-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(212, 175, 55, 0.1) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: var(--primary);
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover .tool-icon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .tool-card h3 {
+            font-size: 1.125rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tool-card p {
+            font-size: 0.875rem;
+            color: var(--text-gray);
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 6rem 2rem;
+            background: white;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--bg-cream);
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 2px solid transparent;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .pricing-card.featured {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+            border-color: var(--accent);
+            box-shadow: 0 25px 50px rgba(30, 58, 95, 0.3);
+        }
+
+        .pricing-card.featured .pricing-price,
+        .pricing-card.featured .pricing-features li,
+        .pricing-card.featured .pricing-period {
+            color: white;
+        }
+
+        .pricing-card.featured .pricing-features li i {
+            color: var(--accent);
+        }
+
+        .pricing-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .pricing-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .pricing-desc {
+            text-align: center;
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-card.featured .pricing-desc {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .pricing-price {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .pricing-period {
+            text-align: center;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .pricing-features li i {
+            color: var(--success);
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .pricing-card .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* CTA Section */
+        .cta {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .cta h2 {
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta p {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-white:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 1rem;
+            line-height: 1.7;
+        }
+
+        .footer-links h4 {
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+        }
+
+        .footer-links ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.875rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: var(--accent);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .path-step {
+                grid-template-columns: 1fr;
+            }
+
+            .path-step:nth-child(even) {
+                direction: ltr;
+            }
+
+            .path-line {
+                display: none;
+            }
+
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tools-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-card.featured {
+                transform: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .features-grid,
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .cta h2 {
+                font-size: 2.5rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-cream);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+                Tabiiy Intellekt
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#features">Возможности</a></li>
+                <li><a href="#path">Программа</a></li>
+                <li><a href="#platform">Платформа</a></li>
+                <li><a href="#tools">Инструменты</a></li>
+                <li><a href="#pricing">Тарифы</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="btn btn-outline">Войти</button>
+                <button class="btn btn-primary">Начать обучение</button>
+            </div>
+
+            <button class="mobile-menu-btn">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i data-lucide="award" style="width: 16px; height: 16px;"></i>
+                    №1 в СНГ по подготовке к Scopus Q1/Q2
+                </div>
+                <h1>Естественный путь к <span>научному признанию</span></h1>
+                <p class="hero-subtitle">
+                    Комплексная платформа для обучения написанию научных статей. 
+                    От идеи до публикации в престижных журналах Scopus с индексом цитирования Q1 и Q2.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                        <i data-lucide="play-circle"></i>
+                        Начать бесплатно
+                    </button>
+                    <button class="btn btn-outline" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                        <i data-lucide="video"></i>
+                        Смотреть демо
+                    </button>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">2,500+</span>
+                        <span class="stat-label">Опубликованных статей</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">94%</span>
+                        <span class="stat-label">Успех публикации</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">150+</span>
+                        <span class="stat-label">Журналов-партнёров</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="dashboard-preview">
+                    <div class="dashboard-header">
+                        <div class="dashboard-dot"></div>
+                        <div class="dashboard-dot active"></div>
+                        <div class="dashboard-dot"></div>
+                        <span style="color: rgba(255,255,255,0.8); margin-left: auto; font-size: 0.875rem;">Личный кабинет</span>
+                    </div>
+                    <div class="dashboard-content">
+                        <div class="progress-cards">
+                            <div class="progress-card">
+                                <div class="progress-icon">
+                                    <i data-lucide="file-text"></i>
+                                </div>
+                                <div class="progress-info" style="flex: 1;">
+                                    <h4>Прогресс курса</h4>
+                                    <p>Структура научной статьи</p>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                                <span style="font-weight: 700; color: var(--primary);">75%</span>
+                            </div>
+                            
+                            <div class="progress-card">
+                                <div class="progress-icon" style="background: rgba(212, 175, 55, 0.1); color: var(--accent);">
+                                    <i data-lucide="target"></i>
+                                </div>
+                                <div class="progress-info" style="flex: 1;">
+                                    <h4>Подбор журнала</h4>
+                                    <p>Q1: Journal of Advanced Research</p>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                                <span style="font-weight: 700; color: var(--success);">Готово</span>
+                            </div>
+
+                            <div class="progress-card">
+                                <div class="progress-icon" style="background: rgba(72, 187, 120, 0.1); color: var(--success);">
+                                    <i data-lucide="check-circle"></i>
+                                </div>
+                                <div class="progress-info" style="flex: 1;">
+                                    <h4>Проверка готовности</h4>
+                                    <p>12/15 критериев выполнено</p>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 80%;"></div>
+                                    </div>
+                                </div>
+                                <span style="font-weight: 700; color: var(--primary);">80%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Почему мы</span>
+                <h2 class="section-title">Всё для успешной публикации</h2>
+                <p class="section-subtitle">
+                    Платформа объединяет обучение, инструменты и экспертную поддержку 
+                    для прохождения всех этапов публикации в высокорейтинговых журналах.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h3>Структурированное обучение</h3>
+                    <p>8 модулей от основ академического письма до работы с рецензентами. Видеолекции, интерактивные задания и шаблоны.</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="compass"></i>
+                    </div>
+                    <h3>Scopus Predictor</h3>
+                    <p>AI-инструмент оценивает шансы вашей статьи на индексацию в Scopus до подачи в журнал. Экономьте время на правильном выборе.</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <h3>Сообщество учёных</h3>
+                    <p>Закрытый чат с коллегами, возможность найти соавторов и обсудить статью с экспертами, прошедшими путь публикации.</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="file-check"></i>
+                    </div>
+                    <h3>Reviewer Simulator</h3>
+                    <p>Искусственный интеллект имитирует рецензирование по стандартам Q1-журналов. Получите обратную связь до реальной подачи.</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="book-open"></i>
+                    </div>
+                    <h3>Библиотека шаблонов</h3>
+                    <p>100+ проверенных шаблонов для разных типов статей, cover letter, ответов рецензентам и этических деклараций.</p>
+                </div>
+
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <h3>Трекер публикаций</h3>
+                    <p>Отслеживайте статус ваших статей в реальном времени. Аналитика по цитированию и рекомендации по повышению видимости.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Path Section -->
+    <section class="learning-path" id="path">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Программа обучения</span>
+                <h2 class="section-title">Путь от идеи до Q1</h2>
+                <p class="section-subtitle">
+                    Пошаговая программа, разработанная редакторами ведущих журналов Scopus 
+                    и успешными исследователями с индексом Хирша 30+.
+                </p>
+            </div>
+
+            <div class="path-container">
+                <div class="path-line"></div>
+                <div class="path-steps">
+                    <div class="path-step fade-in">
+                        <div class="step-content">
+                            <div class="step-number">01</div>
+                            <h3>Фундамент академического письма</h3>
+                            <p>Освойте принципы научного стиля, логику изложения и структуру мысли. Научитесь избегать типичных ошибок неанглоязычных авторов.</p>
+                            <ul class="step-features">
+                                <li><i data-lucide="check"></i> Стандарты академического английского</li>
+                                <li><i data-lucide="check"></i> Логика научного рассуждения</li>
+                                <li><i data-lucide="check"></i> Избежание плагиата и self-plagiarism</li>
+                            </ul>
+                        </div>
+                        <div class="step-visual">
+                            <div class="step-image">
+                                <i data-lucide="pen-tool" style="width: 64px; height: 64px; color: var(--primary); opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="path-step fade-in">
+                        <div class="step-content">
+                            <div class="step-number">02</div>
+                            <h3>Структура IMRaD</h3>
+                            <p>Детальный разбор каждого раздела научной статьи: Introduction, Methods, Results, and Discussion. Практика на реальных примерах.</p>
+                            <ul class="step-features">
+                                <li><i data-lucide="check"></i> Формулировка research gap</li>
+                                <li><i data-lucide="check"></i> Описание методологии</li>
+                                <li><i data-lucide="check"></i> Визуализация результатов</li>
+                            </ul>
+                        </div>
+                        <div class="step-visual">
+                            <div class="step-image">
+                                <i data-lucide="layout" style="width: 64px; height: 64px; color: var(--primary); opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="path-step fade-in">
+                        <div class="step-content">
+                            <div class="step-number">03</div>
+                            <h3>Выбор журнала Q1/Q2</h3>
+                            <p>Стратегия выбора целевого журнала. Анализ метрик (CiteScore, SJR, SNIP), предиктивные индикаторы и избежание хищнических журналов.</p>
+                            <ul class="step-features">
+                                <li><i data-lucide="check"></i> Анализ метрик журналов</li>
+                                <li><i data-lucide="check"></i> Подходящий уровень (Q1 vs Q2)</li>
+                                <li><i data-lucide="check"></i> Чек-лист надёжности издания</li>
+                            </ul>
+                        </div>
+                        <div class="step-visual">
+                            <div class="step-image">
+                                <i data-lucide="search" style="width: 64px; height: 64px; color: var(--primary); opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="path-step fade-in">
+                        <div class="step-content">
+                            <div class="step-number">04</div>
+                            <h3>Оформление и подача</h3>
+                            <p>Автоматизация оформления ссылок, работа с рекомендациями авторам (guidelines), подготовка сопроводительных документов.</p>
+                            <ul class="step-features">
+                                <li><i data-lucide="check"></i> Генератор библиографии</li>
+                                <li><i data-lucide="check"></i> Cover letter шаблоны</li>
+                                <li><i data-lucide="check"></i> Системы подачи (Editorial Manager)</li>
+                            </ul>
+                        </div>
+                        <div class="step-visual">
+                            <div class="step-image">
+                                <i data-lucide="send" style="width: 64px; height: 64px; color: var(--primary); opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="path-step fade-in">
+                        <div class="step-content">
+                            <div class="step-number">05</div>
+                            <h3>Работа с рецензентами</h3>
+                            <p>Стратегии ответа на критику, переговоры о доработках, повторная подача после reject с тем же материалом (resubmission).</p>
+                            <ul class="step-features">
+                                <li><i data-lucide="check"></i> Структура ответа рецензентам</li>
+                                <li><i data-lucide="check"></i> Тактика major revision</li>
+                                <li><i data-lucide="check"></i> Appeal letter при отказе</li>
+                            </ul>
+                        </div>
+                        <div class="step-visual">
+                            <div class="step-image">
+                                <i data-lucide="message-circle" style="width: 64px; height: 64px; color: var(--primary); opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform Demo Section -->
+    <section class="platform-demo" id="platform">
+        <div class="demo-container">
+            <div class="demo-header">
+                <span class="section-tag">Интерфейс платформы</span>
+                <h2>Обучение в действии</h2>
+                <p>Интуитивный интерфейс, который фокусирует внимание на содержании, а не на навигации</p>
+            </div>
+
+            <div class="demo-grid">
+                <div class="demo-sidebar">
+                    <div class="demo-nav-item active" onclick="showModule('module1', this)">
+                        <i data-lucide="book-open"></i>
+                        Модули курса
+                    </div>
+                    <div class="demo-nav-item" onclick="showModule('module2', this)">
+                        <i data-lucide="file-text"></i>
+                        Мои статьи
+                    </div>
+                    <div class="demo-nav-item" onclick="showModule('module3', this)">
+                        <i data-lucide="message-square"></i>
+                        Рецензирование
+                    </div>
+                    <div class="demo-nav-item" onclick="showModule('module4', this)">
+                        <i data-lucide="bar-chart-2"></i>
+                        Аналитика
+                    </div>
+                    <div class="demo-nav-item" onclick="showModule('module5', this)">
+                        <i data-lucide="users"></i>
+                        Сообщество
+                    </div>
+                    <div class="demo-nav-item" onclick="showModule('module6', this)">
+                        <i data-lucide="tool"></i>
+                        Инструменты
+                    </div>
+                </div>
+
+                <div class="demo-content">
+                    <div id="module1" class="demo-module active">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="book-open"></i>
+                                Модуль 3: Выбор журнала Q1/Q2
+                            </div>
+                            <div class="module-progress">
+                                <div class="progress-circle">
+                                    <span>75%</span>
+                                </div>
+                                <span>Прогресс модуля</span>
+                            </div>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item">
+                                <div class="lesson-icon">
+                                    <i data-lucide="play"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>3.1 Метрики журналов Scopus</h4>
+                                    <p>CiteScore, SJR, SNIP — разбор методологий расчёта</p>
+                                </div>
+                                <span class="lesson-status">Просмотрено</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon">
+                                    <i data-lucide="play"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>3.2 Квартильные рейтинги (Q1-Q4)</h4>
+                                    <p>Как определяются процентили и что они значат</p>
+                                </div>
+                                <span class="lesson-status">Просмотрено</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon" style="background: rgba(212, 175, 55, 0.3);">
+                                    <i data-lucide="play-circle"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>3.3 Практикум: Journal Finder</h4>
+                                    <p>Подбор 5 целевых журналов для вашей темы</p>
+                                </div>
+                                <span class="lesson-status" style="background: rgba(212, 175, 55, 0.3); color: var(--accent);">Текущий</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon">
+                                    <i data-lucide="lock"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>3.4 Проверка на хищнические журналы</h4>
+                                    <p>Think.Check.Submit и другие инструменты</p>
+                                </div>
+                                <span class="lesson-status locked">Заблокировано</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="module2" class="demo-module">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="file-text"></i>
+                                Мои статьи
+                            </div>
+                            <button class="btn btn-accent">
+                                <i data-lucide="plus"></i>
+                                Новая статья
+                            </button>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item">
+                                <div class="lesson-icon" style="background: rgba(72, 187, 120, 0.2); color: var(--success);">
+                                    <i data-lucide="check-circle"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>Machine Learning in Climate Prediction</h4>
+                                    <p>Journal of Atmospheric Sciences • Опубликовано</p>
+                                </div>
+                                <span class="lesson-status" style="background: rgba(72, 187, 120, 0.2); color: var(--success);">Q1</span>
+                            </div>
+                            <div class="lesson-item">
+                                <div class="lesson-icon" style="background: rgba(237, 137, 54, 0.2); color: var(--warning);">
+                                    <i data-lucide="clock"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>Renewable Energy Storage Systems</h4>
+                                    <p>Energy Policy • На рецензировании (Revision)</p>
+                                </div>
+                                <span class="lesson-status" style="background: rgba(237, 137, 54, 0.2); color: var(--warning);">Q2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="module3" class="demo-module">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="message-square"></i>
+                                AI Reviewer Simulator
+                            </div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 12px; border: 2px dashed rgba(212, 175, 55, 0.3); text-align: center;">
+                            <i data-lucide="upload-cloud" style="width: 48px; height: 48px; color: var(--accent); margin-bottom: 1rem;"></i>
+                            <h4 style="margin-bottom: 0.5rem;">Загрузите черновик статьи</h4>
+                            <p style="color: rgba(255,255,255,0.6); margin-bottom: 1.5rem;">PDF или DOCX, max 10MB</p>
+                            <button class="btn btn-accent">Выбрать файл</button>
+                        </div>
+                    </div>
+
+                    <div id="module4" class="demo-module">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="bar-chart-2"></i>
+                                Аналитика прогресса
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                            <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">12</div>
+                                <div style="color: rgba(255,255,255,0.6); font-size: 0.875rem;">Завершено модулей</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">48</div>
+                                <div style="color: rgba(255,255,255,0.6); font-size: 0.875rem;">Часов обучения</div>
+                            </div>
+                            <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 12px; text-align: center;">
+                                <div style="font-size: 2rem; font-weight: 700; color: var(--accent);">3</div>
+                                <div style="color: rgba(255,255,255,0.6); font-size: 0.875rem;">Статьи в работе</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="module5" class="demo-module">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="users"></i>
+                                Сообщество
+                            </div>
+                        </div>
+                        <div class="lesson-list">
+                            <div class="lesson-item">
+                                <div class="lesson-icon" style="background: rgba(255,255,255,0.1);">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div class="lesson-info">
+                                    <h4>Др. Сара Назарова</h4>
+                                    <p>Ищу соавтора по биоинформатике для Q1 журнала</p>
+                                </div>
+                                <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Связаться</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="module6" class="demo-module">
+                        <div class="module-header">
+                            <div class="module-title">
+                                <i data-lucide="tool"></i>
+                                Инструменты
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                            <button class="lesson-item" style="flex-direction: column; text-align: center; padding: 2rem;">
+                                <i data-lucide="quote" style="width: 32px; height: 32px; color: var(--accent); margin-bottom: 0.5rem;"></i>
+                                <h4>Генератор ссылок</h4>
+                            </button>
+                            <button class="lesson-item" style="flex-direction: column; text-align: center; padding: 2rem;">
+                                <i data-lucide="percent" style="width: 32px; height: 32px; color: var(--accent); margin-bottom: 0.5rem;"></i>
+                                <h4>Проверка плагиата</h4>
+                            </button>
+                            <button class="lesson-item" style="flex-direction: column; text-align: center; padding: 2rem;">
+                                <i data-lucide="type" style="width: 32px; height: 32px; color: var(--accent); margin-bottom: 0.5rem;"></i>
+                                <h4>Проверка языка</h4>
+                            </button>
+                            <button class="lesson-item" style="flex-direction: column; text-align: center; padding: 2rem;">
+                                <i data-lucide="calculator" style="width: 32px; height: 32px; color: var(--accent); margin-bottom: 0.5rem;"></i>
+                                <h4>Калькулятор метрик</h4>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Section -->
+    <section class="tools" id="tools">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Инструменты</span>
+                <h2 class="section-title">Всё для работы со статьёй</h2>
+                <p class="section-subtitle">
+                    Встроенные инструменты автоматизируют рутину и помогают 
+                    сосредоточиться на содержании исследования.
+                </p>
+            </div>
+
+            <div class="tools-grid">
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="search"></i>
+                    </div>
+                    <h3>Journal Matcher</h3>
+                    <p>Подбор журнала по аннотации</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="quote"></i>
+                    </div>
+                    <h3>Citation Builder</h3>
+                    <p>Автоформатирование ссылок</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="shield-check"></i>
+                    </div>
+                    <h3>Plagiarism Check</h3>
+                    <p>Проверка оригинальности</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="languages"></i>
+                    </div>
+                    <h3>Language Editor</h3>
+                    <p>Академический английский</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="layout-template"></i>
+                    </div>
+                    <h3>Templates</h3>
+                    <p>Шаблоны для всех разделов</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="bot"></i>
+                    </div>
+                    <h3>AI Reviewer</h3>
+                    <p>Симуляция рецензирования</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="calculator"></i>
+                    </div>
+                    <h3>Metrics Calc</h3>
+                    <p>Расчёт индексов цитирования</p>
+                </div>
+
+                <div class="tool-card fade-in">
+                    <div class="tool-icon">
+                        <i data-lucide="file-check"></i>
+                    </div>
+                    <h3>Readiness Check</h3>
+                    <p>Чек-лист перед подачей</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Тарифы</span>
+                <h2 class="section-title">Выберите свой путь</h2>
+                <p class="section-subtitle">
+                    Гибкие тарифы для разных уровней амбиций и бюджета. 
+                    Все тарифы включают доступ к базовым инструментам.
+                </p>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="pricing-card fade-in">
+                    <h3 class="pricing-name">Researcher</h3>
+                    <p class="pricing-desc">Для самостоятельного обучения</p>
+                    <div class="pricing-price">$29</div>
+                    <div class="pricing-period">в месяц</div>
+                    <ul class="pricing-features">
+                        <li><i data-lucide="check"></i> Доступ ко всем модулям</li>
+                        <li><i data-lucide="check"></i> Библиотека шаблонов</li>
+                        <li><i data-lucide="check"></i> Базовые инструменты</li>
+                        <li><i data-lucide="check"></i> Сообщество учёных</li>
+                        <li><i data-lucide="check"></i> Email-поддержка</li>
+                    </ul>
+                    <button class="btn btn-outline">Выбрать тариф</button>
+                </div>
+
+                <div class="pricing-card featured fade-in">
+                    <div class="pricing-badge">Популярный</div>
+                    <h3 class="pricing-name">Academic Pro</h3>
+                    <p class="pricing-desc">Для серьёзных публикаций</p>
+                    <div class="pricing-price">$79</div>
+                    <div class="pricing-period">в месяц</div>
+                    <ul class="pricing-features">
+                        <li><i data-lucide="check"></i> Всё из Researcher</li>
+                        <li><i data-lucide="check"></i> AI Reviewer Simulator</li>
+                        <li><i data-lucide="check"></i> 2 консультации эксперта/мес</li>
+                        <li><i data-lucide="check"></i> Проверка плагиата (10 работ)</li>
+                        <li><i data-lucide="check"></i> Приоритетная поддержка</li>
+                        <li><i data-lucide="check"></i> Трекер публикаций</li>
+                    </ul>
+                    <button class="btn btn-accent">Начать сейчас</button>
+                </div>
+
+                <div class="pricing-card fade-in">
+                    <h3 class="pricing-name">Institution</h3>
+                    <p class="pricing-desc">Для университетов и лабораторий</p>
+                    <div class="pricing-price">Custom</div>
+                    <div class="pricing-period">корпоративный доступ</div>
+                    <ul class="pricing-features">
+                        <li><i data-lucide="check"></i> Всё из Academic Pro</li>
+                        <li><i data-lucide="check"></i> Неограниченные лицензии</li>
+                        <li><i data-lucide="check"></i> Аналитика отдела</li>
+                        <li><i data-lucide="check"></i> Вебинары для сотрудников</li>
+                        <li><i data-lucide="check"></i> Персональный менеджер</li>
+                        <li><i data-lucide="check"></i> API интеграция</li>
+                    </ul>
+                    <button class="btn btn-outline">Связаться с нами</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-content">
+            <h2>Начните путь к Q1 сегодня</h2>
+            <p>Присоединяйтесь к 5,000+ исследователям, которые уже публикуются в ведущих журналах мира</p>
+            <div class="cta-buttons">
+                <button class="btn btn-white">
+                    <i data-lucide="rocket"></i>
+                    Бесплатный пробный период
+                </button>
+                <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.5);">
+                    <i data-lucide="calendar"></i>
+                    Забронировать демо
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo" style="color: white;">
+                        <div class="logo-icon">
+                            <i data-lucide="brain-circuit"></i>
+                        </div>
+                        Tabiiy Intellekt
+                    </a>
+                    <p>Платформа для обучения написанию научных статей и подготовки к публикации в журналах Scopus Q1/Q2. Мы делаем академическое письмо доступным и понятным.</p>
+                    <div class="social-links" style="margin-top: 1.5rem;">
+                        <a href="#"><i data-lucide="linkedin"></i></a>
+                        <a href="#"><i data-lucide="twitter"></i></a>
+                        <a href="#"><i data-lucide="youtube"></i></a>
+                        <a href="#"><i data-lucide="instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Платформа</h4>
+                    <ul>
+                        <li><a href="#">Курсы</a></li>
+                        <li><a href="#">Инструменты</a></li>
+                        <li><a href="#">Тарифы</a></li>
+                        <li><a href="#">Для университетов</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Ресурсы</h4>
+                    <ul>
+                        <li><a href="#">Блог</a></li>
+                        <li><a href="#">Вебинары</a></li>
+                        <li><a href="#">Шаблоны</a></li>
+                        <li><a href="#">Помощь</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Компания</h4>
+                    <ul>
+                        <li><a href="#">О нас</a></li>
+                        <li><a href="#">Карьера</a></li>
+                        <li><a href="#">Контакты</a></li>
+                        <li><a href="#">Партнёры</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 Tabiiy Intellekt. Все права защищены.</p>
+                <div style="display: flex; gap: 2rem;">
+                    <a href="#" style="color: rgba(255,255,255,0.5); text-decoration: none;">Политика конфиденциальности</a>
+                    <a href="#" style="color: rgba(255,255,255,0.5); text-decoration: none;">Условия использования</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Module switching functionality
+        function showModule(moduleId, element) {
+            // Hide all modules
+            document.querySelectorAll('.demo-module').forEach(module => {
+                module.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.demo-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected module
+            document.getElementById(moduleId).classList.add('active');
+            
+            // Add active class to clicked nav item
+            if (element) {
+                element.classList.add('active');
+            }
+        }
+
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll > 100) {
+                navbar.style.boxShadow = '0 4px 20px rgba(30, 58, 95, 0.1)';
+            } else {
+                navbar.style.boxShadow = 'none';
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // Animate progress bars on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    bar.style.width = bar.style.width;
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

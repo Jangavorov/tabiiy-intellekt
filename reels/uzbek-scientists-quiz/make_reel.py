@@ -2,11 +2,15 @@
 """Reel-викторина «Угадай учёного» (1080x1920, 30 fps, со звуком).
 
 Запуск:  python3 make_reel.py   ->  uzbek_scientists_quiz.mp4 рядом со скриптом.
-Нужны: Python 3, Pillow, numpy, ffmpeg.
+Нужны: Python 3, Pillow, numpy, ffmpeg, piper-tts (pip install piper-tts).
+Русский голос Piper (Irina) скачивается с GitHub при первом запуске в папку _models/.
 """
 import math
 import os
 import subprocess
+import tarfile
+import tempfile
+import urllib.request
 import wave
 
 import numpy as np
@@ -43,33 +47,111 @@ def font(name, size):
 BOLD, REG, SERIF_B = "DejaVuSans-Bold.ttf", "DejaVuSans.ttf", "DejaVuSerif-Bold.ttf"
 
 # ---------------------------------------------------------------- контент
-INTRO, SCENE, OUTRO = 3.5, 7.5, 4.5
-REVEAL = 3.6  # секунда внутри сцены, когда показывается ответ
+COUNTDOWN = 2.4  # три цифры по 0.8 с
 
 SCENES = [
     dict(q="От чьего имени произошло слово «алгоритм»?",
          name="Аль-Хорезми", sub="ок. 783–850 · Хорезм",
          fact="Его трактат «Аль-джабр» дал миру слово «алгебра»",
-         vis="algebra"),
+         vis="algebra",
+         vq="От чьего имени произошло слово «алгоритм»?",
+         va="Аль-Хорезми! Его трактат «Аль-джабр» дал нам слово «алгебра»."),
     dict(q="Кого в средневековой Европе называли Альфраганус?",
          name="Ахмад аль-Фергани", sub="IX век · Фергана",
          fact="Его «Элементы астрономии» перевели на латынь, а в Каире он построил ниломер (861 г.)",
-         vis="orbits"),
+         vis="orbits",
+         vq="Кого в Европе называли Альфраганус?",
+         va="Ахмад аль-Фергани! Его книгу по астрономии перевели на латынь."),
     dict(q="Кто в XI веке измерил радиус Земли с ошибкой меньше 1%?",
          name="Абу Райхан Беруни", sub="973–1048 · Кят, Хорезм",
          fact="Современное значение — 6 371 км. Ошибка Беруни — около 0,5%",
-         vis="globe"),
+         vis="globe",
+         vq="Кто в одиннадцатом веке измерил радиус Земли почти без ошибки?",
+         va="Беруни! Около шести тысяч трёхсот сорока километров. Почти как сегодня."),
     dict(q="Чей «Канон врачебной науки» веками был учебником медицины в Европе?",
          name="Ибн Сина (Авиценна)", sub="980–1037 · Афшана, близ Бухары",
          fact="5 книг «Канона» — энциклопедия медицины своего времени",
-         vis="books"),
+         vis="books",
+         vq="Чей «Канон врачебной науки» веками учил врачей Европы?",
+         va="Ибн Сина, он же Авиценна! Пять книг — целая энциклопедия медицины."),
     dict(q="Кто в XV веке вычислил длину года с ошибкой меньше минуты?",
          name="Мирзо Улугбек", sub="1394–1449 · Самарканд",
          fact="Длина года по Улугбеку: 365 дней 6 ч 10 мин 8 с",
-         vis="stars"),
+         vis="stars",
+         vq="Кто в пятнадцатом веке вычислил длину года с ошибкой меньше минуты?",
+         va="Мирзо Улугбек! И составил каталог из тысячи восемнадцати звёзд."),
 ]
-TOTAL = INTRO + SCENE * len(SCENES) + OUTRO
-NFRAMES = int(round(TOTAL * FPS))
+VOICE_INTRO = "Угадай учёного! Пять гениев Узбекистана. У тебя три секунды!"
+VOICE_OUTRO = "Сколько угадал? Пиши счёт в комментариях!"
+
+# ---------------------------------------------------------------- озвучка (Piper TTS)
+MODEL_DIR = os.path.join(HERE, "_models")
+MODEL = os.path.join(MODEL_DIR, "ru-irinia-medium.onnx")
+MODEL_URL = "https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-ru-irinia-medium.tar.gz"
+VOICE_SR = 22050
+
+
+def ensure_model():
+    if os.path.exists(MODEL):
+        return
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    tgz = os.path.join(MODEL_DIR, "voice.tar.gz")
+    print("скачиваю голос Piper…", flush=True)
+    urllib.request.urlretrieve(MODEL_URL, tgz)
+    with tarfile.open(tgz) as tf:
+        for m in tf.getmembers():
+            if m.name.endswith((".onnx", ".onnx.json")) and "/" not in m.name.strip("./"):
+                tf.extract(m, MODEL_DIR)
+    os.remove(tgz)
+
+
+def tts(textline):
+    """Синтез одной реплики -> float32 массив (VOICE_SR)."""
+    ensure_model()
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        path = tmp.name
+    subprocess.run(["python3", "-m", "piper", "-m", MODEL, "--length-scale", "0.85",
+                    "--sentence-silence", "0.15", "-f", path],
+                   input=textline.encode(), check=True, capture_output=True)
+    with wave.open(path) as w:
+        data = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    os.remove(path)
+    # обрезаем тишину по краям
+    idx = np.where(np.abs(data) > 0.01)[0]
+    if len(idx):
+        data = data[max(0, idx[0] - 200): idx[-1] + 2000]
+    return data
+
+
+def vdur(sig):
+    return len(sig) / VOICE_SR
+
+
+VOICE = {}  # ключ -> (время старта, сигнал)
+
+
+def build_timeline():
+    """Длительности сцен считаются по длине озвучки."""
+    global INTRO, OUTRO, TOTAL, NFRAMES, SCENES_END
+    vi = tts(VOICE_INTRO)
+    INTRO = max(3.5, 0.3 + vdur(vi) + 0.5)
+    VOICE["intro"] = (0.3, vi)
+    t0 = INTRO
+    for i, sc in enumerate(SCENES):
+        q, a = tts(sc["vq"]), tts(sc["va"])
+        sc["start"] = t0
+        sc["cd"] = max(1.2, 0.35 + vdur(q) + 0.25)      # старт таймера после вопроса
+        sc["reveal"] = sc["cd"] + COUNTDOWN
+        sc["dur"] = sc["reveal"] + max(4.0, 0.25 + vdur(a) + 0.7)
+        VOICE[f"q{i}"] = (t0 + 0.35, q)
+        VOICE[f"a{i}"] = (t0 + sc["reveal"] + 0.25, a)
+        t0 += sc["dur"]
+    SCENES_END = t0
+    vo = tts(VOICE_OUTRO)
+    VOICE["outro"] = (SCENES_END + 0.3, vo)
+    OUTRO = max(4.5, 0.3 + vdur(vo) + 1.3)
+    TOTAL = SCENES_END + OUTRO
+    NFRAMES = int(round(TOTAL * FPS))
 
 
 # ---------------------------------------------------------------- утилиты
@@ -217,7 +299,7 @@ def progress_bar(base, idx, local):
     for i in range(n):
         a = x0 + i * (seg + gap)
         d.rounded_rectangle([a, y, a + seg, y + 10], 5, fill=(255, 255, 255, 60))
-        p = 1 if i < idx else (local / SCENE if i == idx else 0)
+        p = 1 if i < idx else (local / SCENES[i]["dur"] if i == idx else 0)
         if p > 0:
             d.rounded_rectangle([a, y, a + seg * p, y + 10], 5, fill=GOLD + (255,))
 
@@ -401,7 +483,8 @@ def draw_intro(f, t):
 def draw_scene(f, i, t):
     sc = SCENES[i]
     progress_bar(f, i, t)
-    a_out = 1 - prog(t, SCENE - 0.35, 0.35)
+    REVEAL = sc["reveal"]
+    a_out = 1 - prog(t, sc["dur"] - 0.35, 0.35)
     if t < REVEAL:
         q_out = 1 - prog(t, REVEAL - 0.25, 0.25)
         a = ease_out(prog(t, 0, 0.4))
@@ -410,7 +493,7 @@ def draw_scene(f, i, t):
         h = para(f, sc["q"], BOLD, 68, WHITE, W / 2, 440 + 40 * (1 - b), 880, b * q_out, lh=1.22)
         c = ease_out(prog(t, 0.8, 0.4))
         text(f, "Кто это?", REG, 46, TURQ, W / 2, 470 + h, c * q_out)
-        countdown(f, t - 1.2, W / 2, 1180)
+        countdown(f, t - sc["cd"], W / 2, 1180)
     else:
         rt = t - REVEAL
         # вспышка
@@ -460,12 +543,11 @@ def render_frame(n):
     f = background(t)
     if t < INTRO:
         draw_intro(f, t)
-    elif t < INTRO + SCENE * len(SCENES):
-        st = t - INTRO
-        i = int(st // SCENE)
-        draw_scene(f, i, st - i * SCENE)
+    elif t < SCENES_END:
+        i = max(k for k, sc in enumerate(SCENES) if sc["start"] <= t)
+        draw_scene(f, i, t - SCENES[i]["start"])
     else:
-        draw_outro(f, t - INTRO - SCENE * len(SCENES))
+        draw_outro(f, t - SCENES_END)
     return f.convert("RGB")
 
 
@@ -520,18 +602,35 @@ def make_audio():
     wt = np.arange(int(0.5 * SR)) / SR
     whoosh = rng.normal(0, 1, len(wt))
     whoosh = np.convolve(whoosh, np.ones(30) / 30, mode="same") * np.sin(np.pi * wt / wt[-1]) ** 2
-    for i in range(len(SCENES)):
-        s0 = INTRO + i * SCENE
+    for sc in SCENES:
+        s0 = sc["start"]
         add(whoosh, s0 - 0.25, 0.5)
         for k in range(3):
-            add(tick, s0 + 1.2 + 0.8 * k, 0.35)
-        add(bell, s0 + REVEAL, 0.22)
-    add(whoosh, INTRO + SCENE * len(SCENES) - 0.25, 0.5)
-    add(bell, INTRO + SCENE * len(SCENES) + 0.1, 0.18)
+            add(tick, s0 + sc["cd"] + 0.8 * k, 0.35)
+        add(bell, s0 + sc["reveal"], 0.22)
+    add(whoosh, SCENES_END - 0.25, 0.5)
+    add(bell, SCENES_END + 0.1, 0.18)
 
-    # общий фейд
+    # общий фейд и нормализация музыки
     out *= np.minimum(1, t / 0.5) * np.minimum(1, (TOTAL - t) / 1.0)
-    out = out / np.max(np.abs(out)) * 0.85
+    out = out / np.max(np.abs(out)) * 0.6
+
+    # голос + приглушение музыки под ним (ducking)
+    voice = np.zeros(n)
+    for start, sig in VOICE.values():
+        x_old = np.arange(len(sig)) / VOICE_SR
+        x_new = np.arange(int(len(sig) / VOICE_SR * SR)) / SR
+        up = np.interp(x_new, x_old, sig)
+        i0 = int(start * SR)
+        m = min(len(up), n - i0)
+        voice[i0:i0 + m] += up[:m]
+    voice = voice / (np.max(np.abs(voice)) + 1e-9) * 0.95
+    env = (np.abs(voice) > 0.02).astype(float)
+    k = int(0.25 * SR)
+    env = np.convolve(env, np.ones(k) / k, mode="same").clip(0, 1)
+    env = np.convolve(env, np.ones(k) / k, mode="same").clip(0, 1)
+    out = out * (1 - 0.65 * env) + voice
+    out = out / np.max(np.abs(out)) * 0.9
     pcm = (out * 32767).astype(np.int16)
     stereo = np.stack([pcm, pcm], axis=1)
     with wave.open(WAV, "wb") as w:
@@ -562,6 +661,8 @@ def main():
 
 if __name__ == "__main__":
     import sys
+    build_timeline()
+    print(f"длительность: {TOTAL:.1f} с", flush=True)
     if len(sys.argv) > 1 and sys.argv[1] == "--preview":
         # контрольные кадры: python3 make_reel.py --preview 2 7 12 ...
         for s in sys.argv[2:]:

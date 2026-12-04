@@ -85,7 +85,7 @@ VOICE_INTRO = "Угадай учёного! Пять гениев Узбекис
 VOICE_OUTRO = "Сколько угадал? Пиши счёт в комментариях!"
 
 # ---------------------------------------------------------------- озвучка (Piper TTS)
-MODEL_DIR = os.path.join(HERE, "_models")
+MODEL_DIR = os.path.join(HERE, "..", "_models")
 MODEL = os.path.join(MODEL_DIR, "ru-irinia-medium.onnx")
 MODEL_URL = "https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-ru-irinia-medium.tar.gz"
 VOICE_SR = 22050

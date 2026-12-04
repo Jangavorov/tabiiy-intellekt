@@ -1,0 +1,4 @@
+_models/
+__pycache__/
+_audio.wav
+_preview_*.png

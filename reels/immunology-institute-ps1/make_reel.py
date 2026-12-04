@@ -6,6 +6,7 @@
 Озвучка: Piper TTS (русский голос), музыка и звуки синтезируются кодом.
 
 Запуск: python3 make_reel.py            -> immunology_institute_ps1.mp4
+        python3 make_reel.py --no-voice -> immunology_institute_ps1_no_voice.mp4 (без озвучки)
         python3 make_reel.py --preview 5 12 30   -> контрольные кадры
 """
 import math
@@ -21,7 +22,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "immunology_institute_ps1.mp4")
+NO_VOICE = "--no-voice" in sys.argv   # версия без озвучки: текст + «бипы» печати
+OUT = os.path.join(HERE, "immunology_institute_ps1_no_voice.mp4" if NO_VOICE else "immunology_institute_ps1.mp4")
 WAV = os.path.join(HERE, "_audio.wav")
 
 LW, LH = 270, 480          # «родное» разрешение 3D
@@ -496,7 +498,18 @@ def build_timeline():
     t = 0.0
     for sc in SCENES:
         sc["start"] = t
-        if sc.get("vo"):
+        if sc.get("vo") and NO_VOICE:
+            delay = 0.4 if sc["id"] in ("title", "save") else VO_DELAY
+            sc["vstart"] = delay
+            if sc.get("txt"):      # скорость печати ~17 знаков/с, потом время дочитать
+                sc["vdur"] = len(sc["txt"]) / 17
+                tail = 2.0
+            elif sc["id"] == "missions":
+                sc["vdur"], tail = 4.0, 1.6
+            else:
+                sc["vdur"], tail = 2.5, 0.8
+            sc["dur"] = max(sc.get("min", 0), delay + sc["vdur"] + tail)
+        elif sc.get("vo"):
             delay = 0.4 if sc["id"] in ("title", "save") else VO_DELAY
             sc["voice"] = tts(sc["vo"])
             sc["vstart"] = delay
@@ -778,6 +791,13 @@ def make_audio():
             jingle = sum(np.sign(np.sin(2 * np.pi * f * jt)) * (jt > dt) * np.exp(-(jt - dt).clip(0) * 6)
                          for f, dt in ((523.25, 0), (659.25, 0.1), (783.99, 0.2), (1046.5, 0.3)))
             add(sfx, lowpass(jingle, 8), st0 + 0.05, 0.05)
+        if NO_VOICE and sc.get("txt"):
+            nch = len(sc["txt"])
+            bl = np.sign(np.sin(2 * np.pi * 880 * blip_t[:int(0.03 * SR)])) * np.exp(-blip_t[:int(0.03 * SR)] * 80)
+            for k in range(0, nch, 2):
+                if sc["txt"][k] == " ":
+                    continue
+                add(sfx, lowpass(bl, 4), st0 + sc["vstart"] + sc["vdur"] * 0.92 * k / nch, 0.035)
         if sc["id"] == "missions":
             for k in range(len(MISSIONS)):
                 at = st0 + sc["vstart"] + sc["vdur"] * k / len(MISSIONS)
@@ -803,7 +823,7 @@ def make_audio():
             up = np.interp(np.arange(int(len(v) / VSR * SR)) / SR, np.arange(len(v)) / VSR, v)
             add(voice, up, sc["start"] + sc["vstart"])
     voice = voice / (np.abs(voice).max() + 1e-9) * 0.95
-    env = (np.abs(voice) > 0.02).astype(float)
+    env = (np.abs(voice) > 0.02).astype(float) * (0 if NO_VOICE else 1)
     k = int(0.25 * SR)
     env = np.convolve(np.convolve(env, np.ones(k) / k, "same"), np.ones(k) / k, "same").clip(0, 1)
 
@@ -839,8 +859,9 @@ def main():
 if __name__ == "__main__":
     build_timeline()
     print(f"длительность: {TOTAL:.1f} с", flush=True)
-    if len(sys.argv) > 1 and sys.argv[1] == "--preview":
-        for s in sys.argv[2:]:
+    args = [a for a in sys.argv[1:] if a != "--no-voice"]
+    if args and args[0] == "--preview":
+        for s in args[1:]:
             Image.fromarray(render_frame(int(float(s) * FPS))).save(os.path.join(HERE, f"_preview_{s}.png"))
     else:
         main()
